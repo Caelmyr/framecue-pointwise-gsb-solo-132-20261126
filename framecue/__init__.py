@@ -1,0 +1,1 @@
+"""FrameCue image inspection workbench."""

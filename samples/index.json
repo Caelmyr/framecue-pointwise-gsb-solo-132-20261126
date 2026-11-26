@@ -1,0 +1,18 @@
+[
+  {
+    "key": "stairwell",
+    "file": "R03-stairwell.png",
+    "title": "R03 \u00b7 Stairwell rehearsal",
+    "issue": "Buckle in the middle frames, roof-light flare, and a scuffed sound band.",
+    "tag": "Color contact scan",
+    "seed": 128509
+  },
+  {
+    "key": "lobby",
+    "file": "R08-lobby.png",
+    "title": "R08 \u00b7 Lobby pass",
+    "issue": "Missing transport holes and slight trim loss on the upper film edge.",
+    "tag": "Color contact scan",
+    "seed": 191877
+  }
+]

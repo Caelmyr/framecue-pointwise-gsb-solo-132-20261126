@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>FrameCue · Film inspection desk</title>
+  <link rel="stylesheet" href="/static/framecue.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="FrameCue home">
+      <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-title">Frame<span>Cue</span></span>
+    </a>
+    <span class="header-divider"></span>
+    <span class="header-sub">Film inspection desk</span>
+    <div class="connection"><span></span> Local workspace</div>
+  </header>
+
+  <div class="layout">
+    <aside class="library">
+      <div class="library-head">
+        <div>
+          <p class="caption">Workspace</p>
+          <h2>Originals</h2>
+        </div>
+        <span id="asset-count" class="count">0</span>
+      </div>
+      <div class="asset-list" id="asset-list"></div>
+      <form id="upload-form" class="upload">
+        <input id="original-file" name="original" type="file" accept="image/png,image/jpeg,image/tiff,image/webp" hidden>
+        <button class="button upload-label" type="button" id="upload-button"><b aria-hidden="true">+</b> Import original</button>
+        <span>PNG, JPEG, TIFF or WebP</span>
+      </form>
+      <div class="workspace-note">
+        <span class="dot-icon"></span>
+        Analysis uses original coordinates.
+      </div>
+    </aside>
+
+    <main class="workbench">
+      <section class="plate-heading" aria-labelledby="plate-name">
+        <div>
+          <p class="caption plate-id"><span>Original</span><span id="plate-hash">···</span></p>
+          <h1 id="plate-name">Film inspection</h1>
+          <p id="plate-description" class="description">Open an original to begin inspection.</p>
+        </div>
+        <div class="plate-buttons">
+          <span id="sample-tag" class="sample-tag" hidden>Simulated scan</span>
+          <a id="source-link" class="button subtle" href="#" download>Original file <span aria-hidden="true">↓</span></a>
+          <button id="download-docket" type="button" class="button subtle">Docket PDF <span aria-hidden="true">↓</span></button>
+        </div>
+      </section>
+
+      <section aria-label="Original scan" class="viewer">
+        <div class="viewer-bar">
+          <div class="mode-set" id="tones" aria-label="Display tone">
+            <button type="button" data-tone="original" class="active">Source</button>
+            <button type="button" data-tone="negative">Negative</button>
+            <button type="button" data-tone="luma">Luma</button>
+            <button type="button" data-tone="proof">Contrast</button>
+          </div>
+          <div class="viewer-controls">
+            <label class="select-short"><span>Orient</span>
+              <select id="orientation">
+                <option value="normal">Source</option><option value="flip">Flip</option>
+                <option value="mirror">Mirror</option><option value="rotate">180°</option>
+              </select>
+            </label>
+            <button id="fit-view" type="button" class="plain-btn" aria-pressed="true">Fit</button>
+            <button id="pixel-view" type="button" class="plain-btn" aria-pressed="false">1:1</button>
+            <button id="box-mode" type="button" class="plain-btn" aria-pressed="false"><span aria-hidden="true">⊡</span> Draw box</button>
+          </div>
+        </div>
+        <div class="view-port" id="view-port">
+          <div id="scan-wrap" class="scan-wrap">
+            <img id="scan-image" class="scan-image" alt="Original film contact scan" draggable="false">
+            <canvas id="scan-overlay" aria-label="Original image measurement surface" tabindex="0"></canvas>
+          </div>
+        </div>
+        <div class="viewer-status">
+          <div><span class="view-state-dot"></span> <span id="image-size">—</span> <span class="status-rule"></span> <span id="pointer-location">x — &nbsp; y —</span></div>
+          <div id="viewer-hint">Click the original to read a pixel.</div>
+          <button id="overlays-toggle" class="plain-btn" type="button" aria-pressed="true">Marks on</button>
+        </div>
+      </section>
+
+      <section class="inspection" aria-labelledby="inspection-title">
+        <div class="inspection-head">
+          <div><p class="caption">Workstation</p><h2 id="inspection-title">Inspect the strip</h2></div>
+          <div id="tool-tabs" class="tool-tabs" aria-label="Tool groups"></div>
+        </div>
+        <div class="tool-list" id="tool-list" aria-label="Inspection tools"></div>
+        <div class="inspection-grid">
+          <article class="result-panel panel">
+            <div class="panel-head">
+              <div>
+                <p class="caption" id="result-label">Reading</p>
+                <h3 id="result-heading">Picture gate survey</h3>
+              </div>
+              <span id="read-state" class="result-badge">Ready</span>
+            </div>
+            <div id="message" class="message" hidden role="status"></div>
+            <div id="metrics" class="metric-grid" aria-label="Current measurement summary"></div>
+            <div id="plot" class="plot" hidden>
+              <div class="plot-head"><span id="plot-title"></span><select id="plot-choice" aria-label="Plotted measurement"></select></div>
+              <canvas id="plot-frame" height="155" aria-label="Measurement plot"></canvas>
+            </div>
+            <div id="rows" class="rows" hidden><table><thead></thead><tbody></tbody></table></div>
+            <p id="result-note" class="result-note">Run an inspection to see values from the original.</p>
+            <div id="output" class="output" hidden>
+              <div class="output-toolbar" id="output-buttons"></div>
+              <div id="product-preview"></div>
+            </div>
+            <section id="point-reading" class="point-reading" hidden aria-label="Current point reading">
+              <p class="caption">Original point</p><div id="point-fields"></div>
+            </section>
+          </article>
+
+          <aside class="panel controls">
+            <div class="panel-head compact">
+              <div><p class="caption">Setup</p><h3 id="tool-name">Picture gates</h3></div>
+            </div>
+            <p id="tool-description" class="tool-description"></p>
+            <form id="inspection-form">
+              <details class="box-settings" id="box-settings">
+                <summary>Inspection box <span id="box-summary"></span></summary>
+                <div class="input-grid scope-fields">
+                  <label>x<input class="box-value" name="x" type="number" min="0" step="1" required></label>
+                  <label>y<input class="box-value" name="y" type="number" min="0" step="1" required></label>
+                  <label>Width<input class="box-value" name="width" type="number" min="1" step="1" required></label>
+                  <label>Height<input class="box-value" name="height" type="number" min="1" step="1" required></label>
+                </div>
+                <div class="scope-buttons">
+                  <button type="button" id="full-box" class="button subtle">Full original</button>
+                  <button type="button" id="save-setup" class="button subtle">Keep setup</button>
+                </div>
+              </details>
+              <details class="box-settings" id="zone-settings">
+                <summary>Film bands <span id="zone-current"></span></summary>
+                <label class="zone-select">Band <select id="zone-select"></select></label>
+                <div class="input-grid scope-fields">
+                  <label>x<input class="zone-value" name="x" type="number" min="0" step="1" required></label>
+                  <label>y<input class="zone-value" name="y" type="number" min="0" step="1" required></label>
+                  <label>Width<input class="zone-value" name="width" type="number" min="1" step="1" required></label>
+                  <label>Height<input class="zone-value" name="height" type="number" min="1" step="1" required></label>
+                </div>
+                <button type="button" id="apply-zone" class="button subtle">Use these coordinates</button>
+              </details>
+              <div class="input-grid" id="tool-options"></div>
+              <div class="coordinate-controls" id="coordinate-controls" hidden></div>
+              <button type="submit" id="run-reading" class="button primary">Run inspection <span aria-hidden="true">↗</span></button>
+              <button type="button" id="demo-wedge" class="button subtle" hidden>Use the sample wedge</button>
+            </form>
+            <details class="saved-readings">
+              <summary>Saved readings <span id="saved-count">0</span></summary>
+              <form id="save-reading">
+                <label>Reading name<input id="reading-title" maxlength="120" placeholder="Inspection label"></label>
+                <label>Note<textarea id="reading-note" maxlength="900" rows="2" placeholder="Record the observed condition"></textarea></label>
+                <button type="submit" class="button subtle">Save current reading</button>
+              </form>
+              <div id="record-list"></div>
+            </details>
+          </aside>
+        </div>
+      </section>
+      <footer class="footer"><span>FrameCue</span><span>Original image inspection • Local storage</span></footer>
+    </main>
+  </div>
+  <script type="module" src="/static/framecue.js"></script>
+</body>
+</html>

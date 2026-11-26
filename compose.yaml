@@ -1,0 +1,22 @@
+name: solo135-framecue
+services:
+  web:
+    build:
+      context: .
+      args:
+        FRAMECUE_PIP_INDEX: ${FRAMECUE_PIP_INDEX:-https://pypi.org/simple}
+    image: solo135-framecue:1.0
+    init: true
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:${FRAMECUE_PORT:-19936}:8080"
+    volumes:
+      - work:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=3)"]
+      interval: 4s
+      timeout: 4s
+      retries: 10
+volumes:
+  work:
+    name: solo135-framecue-data
