@@ -133,12 +133,14 @@ TOOLS = (
     ),
     Tool(
         "motion", "Motion tracking", "Picture",
-        "Select a textured patch in one gate and compare its position in neighboring gates.",
+        "Click the same subject in the first and last gate of a short segment, then review one continuous trajectory.",
         (
             Field("patch_size", "Patch size", 13, 5, 35, 2),
-            Field("radius_x", "Horizontal search", 34, 2, 75, 1),
-            Field("radius_y", "Vertical search", 27, 2, 65, 1),
-            Field("match_floor", "Match floor", .53, .05, 1, .01),
+            Field("match_floor", "Match floor", .92, .5, .995, .005),
+            Field("step_x", "Horizontal step limit", 20, 1, 60, 1),
+            Field("step_y", "Vertical step limit", 32, 1, 80, 1),
+            Field("smoothness", "Smoothness weight", .12, 0, 1, .01),
+            Field("retest_radius", "Retest neighborhood", 5, 2, 12, 1),
         ), "picture", "anchor",
     ),
     Tool(

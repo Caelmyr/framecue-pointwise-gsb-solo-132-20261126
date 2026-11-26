@@ -19,7 +19,7 @@ from .grain import analyze_grain
 from .leader import analyze_leader
 from .lightfield import analyze_lightfield
 from .loupe import analyze_loupe, loupe_png
-from .motion import analyze_motion
+from .motion import analyze_motion, retest_motion
 from .perforation import analyze_perforations
 from .profiles import analyze_profile
 from .raster import CacheError, display_original, encode_png, read_normalized
@@ -170,6 +170,9 @@ class Inspection:
             result["measure"] = comparison_point(raster, self.raster(ref), bound.scan, bound.options, point)
         elif tool == "wedge":
             result["measure"] = wedge_point(raster, bound.scan, bound.options, point)
+        elif tool == "motion":
+            document = stored.document if stored is not None else None
+            result["measure"] = retest_motion(raster, bound.options, document, point, body.get("payload"))
         elif tool == "frames":
             _, gates, _, _, _ = locate_gates(raster, bound.scan, bound.options)
             matching = [gate for gate in gates if gate.region.contains(point.x, point.y)]

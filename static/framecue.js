@@ -189,7 +189,7 @@ function defaultCoordinates(tool) {
     return {start: bounded({x: box.x + box.width * .11, y}), end: bounded({x: box.x + box.width * .89, y})};
   }
   if (tool.key === "motion" && state.asset.metadata.sample === "stairwell" && box.width > 400) {
-    return {anchor: {x: 76, y: 234}};
+    return {anchor: {x: 76, y: 234}, anchor_end: {x: 1297, y: 188}};
   }
   if (tool.interaction === "point" || tool.interaction === "gate") {
     return {probe: bounded({x: box.x + box.width * .50, y: box.y + box.height * .50})};
@@ -239,7 +239,7 @@ async function chooseTool(key, restore = true) {
       return;
     }
   }
-  if (tool.interaction !== "anchor" || state.coords.anchor) await runReading();
+  if (tool.interaction !== "anchor" || (state.coords.anchor && state.coords.anchor_end)) await runReading();
   await loadObservations();
 }
 
@@ -303,7 +303,12 @@ function readBox(kind) {
 
 function interactionHint() {
   if (state.boxMode) return "Drag across the original to set the inspection box.";
-  if (state.pick) return `Click the original to set ${{start: "A", end: "B", anchor: "the motion patch", probe: "the point"}[state.pick]}.`;
+  if (state.pick) return `Click the original to set ${{start: "A", end: "B", anchor: "the first-gate subject", anchor_end: "the last-gate subject", probe: "the point"}[state.pick]}.`;
+  if (state.tool?.interaction === "anchor") {
+    if (!state.coords.anchor) return "Click the tracked subject in the first gate of the segment.";
+    if (!state.coords.anchor_end) return "Click the same subject in the last gate of the segment.";
+    return "Click inside an intermediate gate to retest the trajectory near that point.";
+  }
   if (state.tool?.interaction === "gate") return "Click a gate to read its original location.";
   if (state.tool?.interaction === "point") return "Click the original to read this tool at one point.";
   return "Click the original to read a pixel.";
@@ -312,7 +317,7 @@ function interactionHint() {
 function coordinateFields() {
   const interact = state.tool?.interaction;
   if (interact === "line") return [["start", "A"], ["end", "B"]];
-  if (interact === "anchor") return [["anchor", "Patch"]];
+  if (interact === "anchor") return [["anchor", "First gate"], ["anchor_end", "Last gate"]];
   if (interact === "gate" || interact === "point") return [["probe", "Point"]];
   return [];
 }
@@ -522,8 +527,9 @@ async function showPoint(point) {
   state.lastPoint = point;
   repaint();
   const tool = state.tool.key;
-  const advanced = ["point", "gate"].includes(state.tool.interaction);
+  const advanced = ["point", "gate"].includes(state.tool.interaction) || tool === "motion";
   const args = advanced ? {...(state.document?.input || requestInputs()), point} : {point};
+  if (tool === "motion") args.payload = state.document?.result?.payload || null;
   if (advanced && state.observation) args.observation = state.observation.id;
   const path = advanced ? `/probe/${tool}` : "/pixel";
   const answer = await fetchJson(assetURL(path), init("POST", args));
@@ -549,6 +555,13 @@ async function showPoint(point) {
       "Reference x": extra?.comparison?.x, "Reference y": extra?.comparison?.y, "Difference": extra?.raw_difference,
     });
     if (tool === "wedge") Object.assign(record, {"Wedge step": extra?.step, "Measured D": extra?.density});
+    if (tool === "motion" && extra) {
+      Object.assign(record, {
+        Gate: extra.gate, "Retest x": extra.x, "Retest y": extra.y,
+        Match: extra.score, "Step x": extra.step_x, "Step y": extra.step_y,
+      });
+      if (extra.detail) record["Retest note"] = extra.detail;
+    }
   }
   for (const [name, value] of Object.entries(record)) {
     const item = node("span", "", `${name} `);
@@ -593,7 +606,7 @@ function restoreReading(record) {
   state.plot = 0;
   clearOutput();
   state.coords = defaultCoordinates(state.tool);
-  for (const key of ["start", "end", "anchor"]) {
+  for (const key of ["start", "end", "anchor", "anchor_end"]) {
     if (record.document.input.options[key]) state.coords[key] = record.document.input.options[key];
   }
   el("reading-title").value = record.title;
@@ -653,13 +666,20 @@ surface.addEventListener("pointerup", (event) => {
     repaint();
     return;
   }
-  if (state.pick || state.tool.interaction === "anchor" && !state.coords.anchor) {
-    const which = state.pick || "anchor";
-    state.coords[which] = point;
+  if (state.pick) {
+    state.coords[state.pick] = point;
     state.pick = null;
     el("viewer-hint").textContent = interactionHint();
     renderCoordinates();
     repaint();
+    return;
+  }
+  if (state.tool.interaction === "anchor" && (!state.coords.anchor || !state.coords.anchor_end)) {
+    state.coords[state.coords.anchor ? "anchor_end" : "anchor"] = point;
+    el("viewer-hint").textContent = interactionHint();
+    renderCoordinates();
+    repaint();
+    if (state.coords.anchor && state.coords.anchor_end) runReading().catch(report);
     return;
   }
   if (state.tool.interaction === "point" || state.tool.interaction === "gate") {

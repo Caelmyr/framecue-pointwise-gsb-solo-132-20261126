@@ -27,7 +27,7 @@ Use **Saved readings** to retain inputs, measurements and inspection notes. Adop
 | Area | Available operations |
 | --- | --- |
 | Transport | Straight picture-gate extraction and contact sheet; connected transport holes and launch pitch; film-edge width, shrinkage and original-column probe; visible splice indications and local response; edge-print grouping; leader and tail spans |
-| Picture | Relative density and clipping by gate or box; line-spread and approximate MTF; normalized patch matching across registered gates; picture-cadence comparisons; channel edge displacement; cross-section luma |
+| Picture | Relative density and clipping by gate or box; line-spread and approximate MTF; endpoint-anchored motion trajectories across consecutive gates with step limits and neighborhood retests; picture-cadence comparisons; channel edge displacement; cross-section luma |
 | Surface | High-pass spot and scratch map with mask; print-grain estimates over flat cells; base illumination profiles; pixel loupe with an exact nearest-pixel proof |
 | Sound | Optical-width and density readings, confidence gaps, point samples and WAV audition |
 | Calibration | Mapped two-original comparison and difference proof; RGB tone populations; step-wedge linearity and local slopes; film ruler with manual or measured scale |

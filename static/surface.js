@@ -75,7 +75,7 @@ export function drawOverlay(target, state) {
   if (drag) items.push({kind: "rect", tone: "amber", box: arrangeBox(drag.start, drag.end)});
   if (state.lastPoint) items.push({kind: "point", tone: "amber", ...state.lastPoint});
   for (const [id, point] of Object.entries(state.coords)) {
-    const title = {start: "A", end: "B", anchor: "Patch"}[id] || "";
+    const title = {start: "A", end: "B", anchor: "First", anchor_end: "Last"}[id] || "";
     if (point && id !== "probe") items.push({kind: "point", tone: "violet", ...point, label: title});
   }
   context.save();
